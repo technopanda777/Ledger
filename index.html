@@ -614,13 +614,50 @@
   }
 
   /* ── Responsive ── */
+  /* ── Mobile toggle bar ── */
+  .mobile-toggle {
+    display: none;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .mobile-toggle-inner {
+    display: flex;
+    padding: 0 20px;
+  }
+
+  .mobile-toggle-btn {
+    flex: 1;
+    padding: 10px 0;
+    background: none;
+    border: none;
+    border-bottom: 2px solid transparent;
+    color: var(--text-tertiary);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all var(--transition);
+  }
+
+  .mobile-toggle-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .mobile-toggle-btn:hover { color: var(--text); }
+
   @media (max-width: 1024px) {
     .app-layout {
       grid-template-columns: 1fr;
-      grid-template-rows: auto 1fr auto;
+      grid-template-rows: auto auto auto 1fr;
     }
     .left-panel { border-right:none; border-bottom:1px solid var(--border); max-height:50vh; }
-    .right-panel { border-left:none; border-top:1px solid var(--border); }
+    .right-panel { border-left:none; }
+    .mobile-toggle { display:block; }
+    .panel-hidden { display:none!important; }
   }
 
   /* ── Scrollbar ── */
@@ -675,6 +712,14 @@
       <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
       <input type="text" class="search-input" placeholder="Search entries…" id="searchInput" oninput="handleSearch(this.value)">
       <div class="search-results" id="searchResults"></div>
+    </div>
+  </div>
+
+  <!-- MOBILE TOGGLE -->
+  <div class="mobile-toggle" id="mobileToggle">
+    <div class="mobile-toggle-inner">
+      <button class="mobile-toggle-btn active" onclick="showMobilePanel('day')" id="toggleDay">Expenses</button>
+      <button class="mobile-toggle-btn" onclick="showMobilePanel('summary')" id="toggleSummary">Summary</button>
     </div>
   </div>
 
@@ -894,6 +939,10 @@ function init() {
   checkRecurringReminders();
   renderCalendar();
   renderSummary();
+  // On mobile, default to hiding summary panel
+  if (window.innerWidth <= 1024) {
+    document.querySelector('.right-panel').classList.add('panel-hidden');
+  }
 }
 
 // ── Calendar ──
@@ -1405,6 +1454,26 @@ document.addEventListener('keydown', e => {
     pendingImportData = null;
   }
 });
+
+// ── Mobile Panel Toggle ──
+function showMobilePanel(panel) {
+  const center = document.getElementById('centerPanel');
+  const right = document.querySelector('.right-panel');
+  const btnDay = document.getElementById('toggleDay');
+  const btnSummary = document.getElementById('toggleSummary');
+
+  if (panel === 'day') {
+    center.classList.remove('panel-hidden');
+    right.classList.add('panel-hidden');
+    btnDay.classList.add('active');
+    btnSummary.classList.remove('active');
+  } else {
+    center.classList.add('panel-hidden');
+    right.classList.remove('panel-hidden');
+    btnSummary.classList.add('active');
+    btnDay.classList.remove('active');
+  }
+}
 
 // ── Start ──
 init();
